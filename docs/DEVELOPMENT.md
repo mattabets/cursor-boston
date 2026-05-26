@@ -111,14 +111,24 @@ cat path/to/serviceAccount.json | jq -c . | pbcopy
 |--------|-------------|-------------|
 | `npm run dev` | Start Next.js dev server with HMR | Daily development |
 | `npm run build` | Production build (runs `validate-env` first) | Before PR, in CI |
+| `npm run build:verify-reproducible` | Run two production builds and compare deterministic deploy artifacts | Verifying the reproducible-build gate locally |
 | `npm start` | Start production server (run `build` first) | Test production build locally |
 | `npm run lint` | Run ESLint across the codebase | Before committing (also runs in pre-commit hook) |
 | `npm run type-check` | TypeScript compilation check (`tsc --noEmit`) | Before committing (also runs in pre-commit hook) |
 | `npm test` | Run Jest unit tests | Before PR |
 | `npm run test:watch` | Jest in watch mode | During TDD |
 | `npm run test:coverage` | Jest with coverage report (text + lcov) | Check coverage metrics |
+| `npm run test:e2e` | Run Playwright end-to-end tests | Validating browser flows |
+| `npm run test:e2e:ui` | Open the Playwright UI runner | Debugging browser tests interactively |
+| `npm run test:e2e:report` | Open the latest Playwright HTML report | Reviewing e2e failures after a run |
+| `npm run test:e2e:install` | Install the Chromium browser used by Playwright | First-time e2e setup |
 | `npm run test:rules` | Firestore security rules tests | When editing `config/firebase/firestore.rules` (requires Firebase emulator) |
 | `npm run validate-env` | Validate required environment variables | Debugging build failures |
+| `npm run generate:openapi` | Regenerate `openapi.json` from ts-rest contracts | After API contract changes |
+| `npm run generate:api-md` | Regenerate `docs/API.md` from the OpenAPI spec | After API contract changes |
+| `npm run generate:llms-txt` | Regenerate `public/llms.txt` | After documentation or public route changes that affect the LLM index |
+| `npm run build:hero-backstory-index` | Rebuild the Generals hero backstory search index | After changing hero backstory content |
+| `npm run check:route-contracts` | Verify API routes import ts-rest contracts | Before adding or changing API routes |
 
 #### Emergency build escape hatch — `SKIP_TYPECHECK=1`
 
@@ -144,7 +154,7 @@ These require `FIREBASE_SERVICE_ACCOUNT_JSON` in `.env.local`:
 
 The `scripts/` directory holds ~90 files. Most are not part of the day-to-day developer loop. Use this guide to know which are which.
 
-**Supported (referenced from `package.json` scripts):** anything wired up in `package.json` under `scripts` is a supported entry point. Run them via `npm run <name>`, not by invoking the file directly — the `package.json` wrapper sets the right `tsx` flags. The current supported set: `dev`, `build`, `test`, `test:rules`, `test:e2e`, `lint`, `type-check`, `validate-env`, `generate:openapi`, `generate:api-md`, `generate:llms-txt`, `check:route-contracts`, `seed-hackathon-teams`, `check-members-db`, `rate-limit-cleanup`, `rebuild-snapshots`, `backfill-merge-credit`, `send-hack-a-sprint-emails`, `sync-event-contacts`, `send-contact-list-email`, `ai-evaluate`, `ai-evaluate:apply-json`, `score-pydata`, `distribute-credits`, `seed-luma-registrants`, `generate-contributors`, `add:gpl-headers`, `analyze`.
+**Supported (referenced from `package.json` scripts):** contributor-facing scripts should be run via `npm run <name>`, not by invoking the file directly — the `package.json` wrapper sets the right `tsx` flags. The current supported set: `dev`, `build`, `build:verify-reproducible`, `start`, `serve`, `test`, `test:watch`, `test:coverage`, `test:rules`, `test:e2e`, `test:e2e:ui`, `test:e2e:report`, `test:e2e:install`, `lint`, `type-check`, `validate-env`, `generate:openapi`, `generate:api-md`, `generate:llms-txt`, `build:hero-backstory-index`, `check:route-contracts`, `seed-hackathon-teams`, `check-members-db`, `rate-limit-cleanup`, `rebuild-snapshots`, `backfill-merge-credit`, `send-hack-a-sprint-emails`, `sync-event-contacts`, `send-contact-list-email`, `ai-evaluate`, `ai-evaluate:apply-json`, `score-pydata`, `distribute-credits`, `seed-luma-registrants`, `generate-contributors`, `add:gpl-headers`, `analyze`. Lifecycle scripts (`prebuild`, `prepare`, `postinstall`) run automatically through npm; only run `npm run prepare` manually when repairing Husky hooks.
 
 **Maintainer ops scripts (invoked directly with `tsx`):** files prefixed `send-`, `sync-`, `seed-`, `set-cohort-`, `admit-`, `audit-`, `freeze-`, `rank-`, `count-`, `list-`, `export-`, `treasure-hunt-`, `admin-grant-`, `build-hack-a-sprint-`, `firestore-reads-metrics`, `suppress-mailgun-bounces`. These are operational one-shots used to run cohorts, send broadcast emails, audit game state, or freeze rankings. They are kept in the tree so the ops work is reviewable and replayable, but they are not part of the normal contributor loop. Most assume `FIREBASE_SERVICE_ACCOUNT_JSON` in `.env.local` and many will only do the right thing when run by a maintainer with the right context. **If you're a contributor, you almost certainly don't need to run any of these.**
 
